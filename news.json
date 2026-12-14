@@ -1,0 +1,24 @@
+[
+  {
+    "tag": "Important",
+    "tagClass": "tag-yellow",
+    "date": "12 decembrie 2026",
+    "title": "Serbarea de iarnă",
+    "text": "Serbarea va avea loc vineri, 18 decembrie, la ora 11:00, în sala de festivități.",
+    "featured": true
+  },
+  {
+    "tag": "Anunț",
+    "tagClass": "tag-blue",
+    "date": "10 decembrie 2026",
+    "title": "Atelier de lectură",
+    "text": "Nu uitați să aduceți cartea preferată pentru atelierul de luni."
+  },
+  {
+    "tag": "Activitate",
+    "tagClass": "tag-pink",
+    "date": "8 decembrie 2026",
+    "title": "Felicitări, mici artiști!",
+    "text": "Desenele clasei sunt acum expuse pe holul școlii. Vă invităm să le vedeți!"
+  }
+]

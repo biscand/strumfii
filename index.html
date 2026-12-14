@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Spațiul digital al clasei a III-a A" />
+    <title>Clasa a III-a A Ștrumfii</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="notification-bar" class="notification-bar" hidden role="status" aria-live="polite">
+      <div class="page-width notification-inner"><span class="notification-symbol">!</span><span id="notification-text"></span><button id="notification-close" aria-label="Închide notificarea">×</button></div>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="#acasa" aria-label="Clasa a III-a A, acasă">
+        <span class="brand-mark">★</span>
+        <span>Clasa a III-a A</span>
+      </a>
+      <nav class="main-nav" aria-label="Navigație principală">
+        <a href="#noutati">Noutăți</a>
+        <a href="#program">Program</a>
+        <a href="#teme">Teme</a>
+        <a href="#resurse">Resurse</a>
+        <a href="#admin" class="admin-link">Admin</a>
+      </nav>
+      <button class="menu-toggle" aria-label="Deschide meniul" aria-expanded="false">☰</button>
+    </header>
+
+    <main id="acasa">
+      <section id="noutati" class="page-width section-block" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Rămânem conectați</p><h2>Noutăți pentru clasă</h2></div><span class="section-icon">✉</span></div>
+        <div id="news-list" class="news-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="program" class="page-width section-block two-column">
+        <div>
+          <div class="section-heading"><div><p class="eyebrow">Săptămâna aceasta</p><h2>Programul zilei</h2></div><span class="section-icon purple">⌚</span></div>
+          <div class="card schedule-card">
+            <div class="schedule-date"><strong id="schedule-day">Programul zilei</strong><span id="schedule-date">Se încarcă…</span></div>
+            <div id="lesson-list" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="teme">
+          <div class="section-heading"><div><p class="eyebrow">De pregătit</p><h2>Tema zilei</h2></div><span class="section-icon green">✓</span></div>
+          <div id="homework-list" class="card homework-card"><div class="homework-row"><span class="subject-badge coral-bg">A</span><div><strong>Limba română</strong><p>Exercițiile 1–4, pagina 56</p></div><span class="check">✓</span></div><div class="homework-row"><span class="subject-badge blue-bg">M</span><div><strong>Matematică</strong><p>Problemele 2 și 3, pagina 42</p></div><span class="check">✓</span></div><div class="homework-row"><span class="subject-badge yellow-bg">L</span><div><strong>Lectură</strong><p>Citește capitolul 3 din cartea aleasă</p></div><span class="check">✓</span></div></div>
+        </div>
+      </section>
+
+    </main>
+
+    <section id="admin" class="admin-section" hidden>
+      <div class="page-width">
+        <div class="section-heading"><div><p class="eyebrow">Zonă restricționată</p><h2>Administrare</h2></div><span class="section-icon purple">⚙</span></div>
+        <div class="card admin-card">
+          <div id="admin-login">
+            <h3>Autentificare</h3>
+            <p class="admin-description">Introdu cheia de autentificare pentru a administra programul și noutățile clasei.</p>
+            <form id="admin-login-form" class="admin-form">
+              <label for="admin-key">Cheie de autentificare</label>
+              <div class="key-input-row"><input id="admin-key" name="admin-key" type="password" autocomplete="current-password" required placeholder="Introdu cheia" /><button class="button button-primary" type="submit">Continuă</button></div>
+              <p id="admin-login-message" class="admin-message" role="alert"></p>
+            </form>
+          </div>
+          <div id="admin-panel" hidden>
+            <div class="admin-panel-header"><div><h3>Ești autentificat</h3><p class="admin-description">Cheia este disponibilă pentru apelurile către backend.</p></div><button id="admin-logout" class="button button-secondary" type="button">Deconectare</button></div>
+            <div class="admin-tools">
+              <form id="notification-form" class="admin-form admin-tool">
+                <h3>Notificare nouă</h3>
+                <label for="notification-message">Mesaj</label>
+                <textarea id="notification-message" rows="3" required placeholder="Scrie notificarea pentru clasă"></textarea>
+                <button class="button button-primary" type="submit">Publică notificarea</button>
+                <p id="notification-form-message" class="admin-message" role="status"></p>
+              </form>
+              <form id="homework-form" class="admin-form admin-tool">
+                <h3>Actualizează tema</h3>
+                <div class="homework-editor-row"><label for="homework-romanian">Limba română</label><input id="homework-romanian" data-subject="Limba română" value="Exercițiile 1–4, pagina 56" required /></div>
+                <div class="homework-editor-row"><label for="homework-math">Matematică</label><input id="homework-math" data-subject="Matematică" value="Problemele 2 și 3, pagina 42" required /></div>
+                <div class="homework-editor-row"><label for="homework-reading">Lectură</label><input id="homework-reading" data-subject="Lectură" value="Citește capitolul 3 din cartea aleasă" required /></div>
+                <button class="button button-primary" type="submit">Salvează tema</button>
+                <p id="homework-form-message" class="admin-message" role="status"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer><div class="page-width footer-inner"><span>Clasa a III-a A</span><span>Împreună, fiecare zi este o aventură. ✨</span></div></footer>
+    <script src="schedule.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

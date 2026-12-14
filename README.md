@@ -1,0 +1,29 @@
+# Clasa a III-a A
+
+Site static pentru GitHub Pages, realizat fără framework sau build step.
+
+## Publicare pe GitHub Pages
+
+1. Creează un repository GitHub și împinge aceste fișiere în branch-ul `main`.
+2. În repository, mergi la **Settings → Pages**.
+3. La **Build and deployment**, selectează **Deploy from a branch**, branch-ul `main` și folderul `/ (root)`.
+4. Apasă **Save**. GitHub va afișa adresa paginii după publicare.
+
+Programul clasei se modifică separat în `schedule.js`, de exemplu:
+
+```js
+"Luni": ["LLR", "Matematică", "Engleză", "Educație Civică"]
+```
+
+Noutățile se modifică în `news.json`. Fiecare articol poate avea `tag`, `tagClass`, `date`, `title`, `text`, `featured` și, opțional, `link`.
+
+## Autentificare admin
+
+Interfața acceptă cheia fie din formularul Admin, fie din parametrul `key` (sau `authKey`) al URL-ului. În ambele cazuri, browserul face un `POST` la `/api/auth/exchange` cu `{ "key": "..." }`.
+
+Backend-ul trebuie să răspundă cu JSON de forma `{ "key": "cheia-schimbată" }` (este acceptat și câmpul `exchangedKey`). Doar cheia returnată de backend este salvată în `localStorage` sub `clasa3a_admin_key`; cheia inițială din URL este eliminată imediat din adresă.
+
+Panoul admin folosește și următoarele endpoint-uri, toate cu `Authorization: Bearer <cheia-schimbată>`:
+
+- `GET /api/notifications` → notificare sau listă de notificări; `POST /api/notifications` primește `{ "message": "..." }`.
+- `GET /api/homework` → listă de `{ "subject": "...", "assignment": "..." }`; `PUT /api/homework` primește `{ "items": [...] }`.
