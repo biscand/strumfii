@@ -5,6 +5,7 @@ const adminKeyStorageName = 'clasa3a_admin_key';
 const adminKeyExchangeEndpoint = '/api/auth/exchange';
 const notificationsEndpoint = '/api/notifications';
 const homeworkEndpoint = '/api/homework';
+const homeworkDataUrl = 'homework.json';
 
 const weekdayNames = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
 const monthNames = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
@@ -73,12 +74,12 @@ function renderHomework(items) {
 
 async function loadHomework() {
   try {
-    const response = await fetch(homeworkEndpoint);
+    const response = await fetch(homeworkDataUrl);
     if (!response.ok) throw new Error('Nu s-au putut încărca temele.');
     const payload = await response.json();
     renderHomework(Array.isArray(payload) ? payload : payload.items);
   } catch (error) {
-    // The HTML contains the initial content for deployments without the API.
+    renderHomework([]);
     console.error(error);
   }
 }
