@@ -25,10 +25,8 @@ export default {
 
 async function exchangeKey(request, env) {
   const body = await readJson(request);
-  console.log("body-->" + body?.key);
-  console.log("admin--->" + env.ADMIN_KEY);
   if (!body?.key || !env.ADMIN_KEY || !constantTimeEqual(body.key, env.ADMIN_KEY)) {
-    return json({ message: 'Cheia nu este validă.' }, 401, env);
+    return json({ message: 'Cheia nu este validă.' + " body:"+ body?.key + "   , admin:"+env.ADMIN_KEY }, 401, env);
   }
   if (!env.ADMIN_TOKEN) return json({ message: 'ADMIN_TOKEN nu este configurat.' }, 500, env);
   return json({ key: env.ADMIN_TOKEN }, 200, env);
