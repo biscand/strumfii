@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-20",
   "kv_namespaces": [
     {
-      "binding": "STRUMFII",
-      "id": "REPLACE_WITH_PRODUCTION_KV_NAMESPACE_ID",
+      "binding": "KV",
+      "id": "ea56d5a38d064887b0fc70c346db0815",
       "preview_id": "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
     }
   ],

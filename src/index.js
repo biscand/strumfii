@@ -33,14 +33,14 @@ async function exchangeKey(request, env) {
 }
 
 async function handleNotifications(request, env) {
-  if (request.method === 'GET') return json(await env.STRUMFII.get('notification', 'json'), 200, env);
+  if (request.method === 'GET') return json(await env.KV.get('notification', 'json'), 200, env);
   if (request.method === 'POST') {
     requireAdmin(request, env);
     const body = await readJson(request);
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
     if (!message) return json({ message: 'Mesajul este obligatoriu.' }, 400, env);
     const notification = { message, updatedAt: new Date().toISOString() };
-    await env.STRUMFII.put('notification', JSON.stringify(notification));
+    await env.KV.put('notification', JSON.stringify(notification));
     return json(notification, 201, env);
   }
   return json({ message: 'Method not allowed' }, 405, env);
@@ -48,7 +48,7 @@ async function handleNotifications(request, env) {
 
 async function handleHomework(request, env) {
   if (request.method === 'GET') {
-    return json((await env.STRUMFII.get('homework', 'json')) ?? DEFAULT_HOMEWORK, 200, env);
+    return json((await env.KV.get('homework', 'json')) ?? DEFAULT_HOMEWORK, 200, env);
   }
   if (request.method === 'PUT') {
     requireAdmin(request, env);
@@ -61,7 +61,7 @@ async function handleHomework(request, env) {
     if (items.some((item) => !item.subject || !item.assignment)) {
       return json({ message: 'Fiecare temă trebuie să aibă materie și descriere.' }, 400, env);
     }
-    await env.STRUMFII.put('homework', JSON.stringify(items));
+    await env.KV.put('homework', JSON.stringify(items));
     return json(items, 200, env);
   }
   return json({ message: 'Method not allowed' }, 405, env);

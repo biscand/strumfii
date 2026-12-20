@@ -17,6 +17,8 @@ Programul clasei se modifică separat în `schedule.js`, de exemplu:
 
 Noutățile se modifică în `news.json`. Fiecare articol poate avea `tag`, `tagClass`, `date`, `title`, `text`, `featured` și, opțional, `link`.
 
+Temele se modifică în `homework.json`. Fiecare element are câmpurile `subject` și `assignment`.
+
 ## Autentificare admin
 
 Interfața acceptă cheia fie din formularul Admin, fie din parametrul `key` (sau `authKey`) al URL-ului. În ambele cazuri, browserul face un `POST` la `/api/auth/exchange` cu `{ "key": "..." }`.
@@ -27,3 +29,18 @@ Panoul admin folosește și următoarele endpoint-uri, toate cu `Authorization: 
 
 - `GET /api/notifications` → notificare sau listă de notificări; `POST /api/notifications` primește `{ "message": "..." }`.
 - `GET /api/homework` → listă de `{ "subject": "...", "assignment": "..." }`; `PUT /api/homework` primește `{ "items": [...] }`.
+
+## Cloudflare Worker
+
+API-ul pentru panoul admin este în `src/index.js` și folosește un namespace Cloudflare KV pentru notificare și teme.
+
+1. Instalează dependențele: `npm install`.
+2. Creează namespace-urile KV și copiază ID-urile în `wrangler.jsonc`:
+   `npx wrangler kv namespace create STRUMFII` și
+   `npx wrangler kv namespace create STRUMFII --preview`.
+3. Configurează secretele, fără să le comiți în repository:
+   `npx wrangler secret put ADMIN_KEY` și `npx wrangler secret put ADMIN_TOKEN`.
+4. Pentru dezvoltare locală, rulează `npx wrangler dev`.
+5. Publică Worker-ul cu `npm run deploy`.
+
+Setează `ALLOWED_ORIGIN` la adresa exactă a site-ului în producție. Dacă Worker-ul este publicat pe același domeniu ca site-ul, poți configura un route `/api/*` în Cloudflare și request-urile existente din `docs/script.js` vor funcționa fără modificări.
