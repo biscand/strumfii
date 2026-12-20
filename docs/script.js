@@ -2,9 +2,10 @@ const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.main-nav');
 const adminSection = document.querySelector('#admin');
 const adminKeyStorageName = 'clasa3a_admin_key';
-const adminKeyExchangeEndpoint = '/api/auth/exchange';
-const notificationsEndpoint = '/api/notifications';
-const homeworkEndpoint = '/api/homework';
+const apiBaseUrl = 'https://strumfii.abisceanu.workers.dev';
+const adminKeyExchangeEndpoint = `${apiBaseUrl}/api/auth/exchange`;
+const notificationsEndpoint = `${apiBaseUrl}/api/notifications`;
+const homeworkEndpoint = `${apiBaseUrl}/api/homework`;
 const homeworkDataUrl = 'homework.json';
 
 const weekdayNames = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];

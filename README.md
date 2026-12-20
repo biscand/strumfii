@@ -43,4 +43,4 @@ API-ul pentru panoul admin este în `src/index.js` și folosește un namespace C
 4. Pentru dezvoltare locală, rulează `npx wrangler dev`.
 5. Publică Worker-ul cu `npm run deploy`.
 
-Setează `ALLOWED_ORIGIN` la adresa exactă a site-ului în producție. Dacă Worker-ul este publicat pe același domeniu ca site-ul, poți configura un route `/api/*` în Cloudflare și request-urile existente din `docs/script.js` vor funcționa fără modificări.
+În configurația actuală, GitHub Pages servește fișierele din `docs/`, iar Worker-ul este API-ul disponibil la `https://strumfii.abisceanu.workers.dev/`. Adresa API este configurată în `docs/script.js`. Setează `ALLOWED_ORIGIN` la adresa exactă GitHub Pages a site-ului în producție.
