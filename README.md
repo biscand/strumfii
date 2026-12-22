@@ -27,7 +27,7 @@ Backend-ul trebuie să răspundă cu JSON de forma `{ "key": "cheia-schimbată" 
 
 Panoul admin folosește și următoarele endpoint-uri, toate cu `Authorization: Bearer <cheia-schimbată>`:
 
-- `GET /api/notifications` → notificare sau listă de notificări; `POST /api/notifications` primește `{ "message": "..." }`.
+- `GET /api/notifications` → notificarea activă sau `null`; `POST /api/notifications` primește `{ "message": "...", "validTo": "2026-12-31T20:00:00.000Z" }`.
 - `GET /api/homework` → listă de `{ "subject": "...", "assignment": "..." }`; `PUT /api/homework` primește `{ "items": [...] }`.
 
 ## Cloudflare Worker

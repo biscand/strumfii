@@ -212,13 +212,20 @@ async function submitNotification(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const message = form.querySelector('#notification-message').value.trim();
-  if (!message) return;
+  const validToInput = form.querySelector('#notification-valid-to').value;
+  if (!message || !validToInput) return;
+
+  const validTo = new Date(validToInput);
+  if (Number.isNaN(validTo.getTime()) || validTo <= new Date()) {
+    setFormMessage('#notification-form-message', 'Alege o dată de expirare din viitor.', true);
+    return;
+  }
 
   try {
     const response = await adminFetch(notificationsEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, validTo: validTo.toISOString() }),
     });
     if (!response.ok) throw new Error('Notificarea nu a putut fi publicată.');
     form.reset();

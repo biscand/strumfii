@@ -71,6 +71,8 @@
                 <h3>Notificare nouă</h3>
                 <label for="notification-message">Mesaj</label>
                 <textarea id="notification-message" rows="3" required placeholder="Scrie notificarea pentru clasă"></textarea>
+                <label for="notification-valid-to">Valabil până la</label>
+                <input id="notification-valid-to" type="datetime-local" required />
                 <button class="button button-primary" type="submit">Publică notificarea</button>
                 <p id="notification-form-message" class="admin-message" role="status"></p>
               </form>
@@ -78,7 +80,6 @@
                 <h3>Actualizează tema</h3>
                 <div class="homework-editor-row"><label for="homework-romanian">Limba română</label><input id="homework-romanian" data-subject="Limba română" value="Exercițiile 1–4, pagina 56" required /></div>
                 <div class="homework-editor-row"><label for="homework-math">Matematică</label><input id="homework-math" data-subject="Matematică" value="Problemele 2 și 3, pagina 42" required /></div>
-                <div class="homework-editor-row"><label for="homework-reading">Lectură</label><input id="homework-reading" data-subject="Lectură" value="Citește capitolul 3 din cartea aleasă" required /></div>
                 <button class="button button-primary" type="submit">Salvează tema</button>
                 <p id="homework-form-message" class="admin-message" role="status"></p>
               </form>

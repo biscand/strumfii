@@ -26,20 +26,28 @@ export default {
 async function exchangeKey(request, env) {
   const body = await readJson(request);
   if (!body?.key || !env.ADMIN_KEY || !constantTimeEqual(body.key, env.ADMIN_KEY)) {
-    return json({ message: 'Cheia nu este validă.' + " body:"+ body?.key + "   , admin:"+env.ADMIN_KEY }, 401, env);
+    return json({ message: 'Cheia nu este validă.' }, 401, env);
   }
   if (!env.ADMIN_TOKEN) return json({ message: 'ADMIN_TOKEN nu este configurat.' }, 500, env);
   return json({ key: env.ADMIN_TOKEN }, 200, env);
 }
 
 async function handleNotifications(request, env) {
-  if (request.method === 'GET') return json(await env.KV.get('notification', 'json'), 200, env);
+  if (request.method === 'GET') {
+    const notification = await env.KV.get('notification', 'json');
+    const validTo = Date.parse(notification?.validTo || '');
+    return json(notification?.message && Number.isFinite(validTo) && validTo > Date.now() ? notification : null, 200, env);
+  }
   if (request.method === 'POST') {
     requireAdmin(request, env);
     const body = await readJson(request);
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
     if (!message) return json({ message: 'Mesajul este obligatoriu.' }, 400, env);
-    const notification = { message, updatedAt: new Date().toISOString() };
+    const validTo = Date.parse(body?.validTo || '');
+    if (!Number.isFinite(validTo) || validTo <= Date.now()) {
+      return json({ message: 'Data de expirare trebuie să fie validă și în viitor.' }, 400, env);
+    }
+    const notification = { message, validTo: new Date(validTo).toISOString(), updatedAt: new Date().toISOString() };
     await env.KV.put('notification', JSON.stringify(notification));
     return json(notification, 201, env);
   }
