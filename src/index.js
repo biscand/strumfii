@@ -23,6 +23,11 @@ const DEFAULT_SCHEDULE = {
   Vineri: ['LLR', 'Științe ale Naturii', 'Engleză', 'AVAP'],
 };
 
+const DEFAULT_CALENDAR = {
+  breaks: [],
+  holidays: [],
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -35,6 +40,7 @@ export default {
       if (url.pathname === '/api/homework') return handleHomework(request, env);
       if (url.pathname === '/api/news') return handleNews(request, env);
       if (url.pathname === '/api/schedule') return handleSchedule(request, env);
+      if (url.pathname === '/api/calendar') return handleCalendar(request, env);
       return json({ message: 'Not found' }, 404, env);
     } catch (error) {
       if (error instanceof HttpError) return json({ message: error.message }, error.status, env);
@@ -142,6 +148,43 @@ async function handleSchedule(request, env) {
     }
     await env.KV.put('schedule', JSON.stringify(schedule));
     return json(schedule, 200, env);
+  }
+  return json({ message: 'Method not allowed' }, 405, env);
+}
+
+function isIsoDate(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+async function handleCalendar(request, env) {
+  if (request.method === 'GET') {
+    return json((await env.KV.get('calendar', 'json')) ?? DEFAULT_CALENDAR, 200, env);
+  }
+  if (request.method === 'PUT') {
+    requireAdmin(request, env);
+    const body = await readJson(request);
+    const raw = body?.calendar && typeof body.calendar === 'object' && !Array.isArray(body.calendar) ? body.calendar : body;
+    if (!Array.isArray(raw?.breaks) || !Array.isArray(raw?.holidays)) {
+      return json({ message: 'breaks și holidays trebuie să fie liste.' }, 400, env);
+    }
+    const breaks = raw.breaks.map((item) => ({
+      start: typeof item?.start === 'string' ? item.start.trim() : '',
+      end: typeof item?.end === 'string' ? item.end.trim() : '',
+      ...(typeof item?.label === 'string' && item.label.trim() ? { label: item.label.trim() } : {}),
+    }));
+    if (breaks.some((item) => !isIsoDate(item.start) || !isIsoDate(item.end) || item.start > item.end)) {
+      return json({ message: 'Fiecare vacanță trebuie să aibă date valide (început <= sfârșit).' }, 400, env);
+    }
+    const holidays = raw.holidays.map((item) => ({
+      date: typeof item?.date === 'string' ? item.date.trim() : '',
+      ...(typeof item?.label === 'string' && item.label.trim() ? { label: item.label.trim() } : {}),
+    }));
+    if (holidays.some((item) => !isIsoDate(item.date))) {
+      return json({ message: 'Fiecare zi liberă trebuie să aibă o dată validă.' }, 400, env);
+    }
+    const calendar = { breaks, holidays };
+    await env.KV.put('calendar', JSON.stringify(calendar));
+    return json(calendar, 200, env);
   }
   return json({ message: 'Method not allowed' }, 405, env);
 }

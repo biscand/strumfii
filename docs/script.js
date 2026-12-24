@@ -8,6 +8,7 @@ const notificationsEndpoint = `${apiBaseUrl}/api/notifications`;
 const homeworkEndpoint = `${apiBaseUrl}/api/homework`;
 const newsEndpoint = `${apiBaseUrl}/api/news`;
 const scheduleEndpoint = `${apiBaseUrl}/api/schedule`;
+const calendarEndpoint = `${apiBaseUrl}/api/calendar`;
 
 const weekdayNames = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
 const monthNames = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
@@ -20,28 +21,78 @@ function nextSchoolDay(date) {
   return result;
 }
 
-function renderSchedule(schedule = {}) {
+let currentSchedule = {};
+let currentCalendar = { breaks: [], holidays: [] };
+
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getCalendarDayStatus(date, calendar = currentCalendar) {
+  const dateKey = formatDateKey(date);
+  if (Array.isArray(calendar?.breaks) && calendar.breaks.some((item) => item.start <= dateKey && dateKey <= item.end)) {
+    return 'Vacanță';
+  }
+  if (Array.isArray(calendar?.holidays) && calendar.holidays.some((item) => item.date === dateKey)) {
+    return 'Zi Liberă';
+  }
+  return null;
+}
+
+function normalizeCalendar(payload) {
+  const raw = payload?.calendar || payload || {};
+  return {
+    breaks: Array.isArray(raw.breaks) ? raw.breaks : [],
+    holidays: Array.isArray(raw.holidays) ? raw.holidays : [],
+  };
+}
+
+function renderSchedule(schedule = currentSchedule, calendar = currentCalendar) {
+  currentSchedule = schedule || {};
+  currentCalendar = normalizeCalendar(calendar);
   const now = new Date();
   const afterCutoff = now.getHours() >= 13;
   let date = afterCutoff ? nextSchoolDay(now) : new Date(now);
   while (date.getDay() === 0 || date.getDay() === 6) date = nextSchoolDay(date);
   const dayName = weekdayNames[date.getDay()];
-  const lessons = schedule[dayName] || [];
+  const lessons = currentSchedule[dayName] || [];
+  const specialStatus = getCalendarDayStatus(date, currentCalendar);
   document.querySelector('#schedule-day').textContent = afterCutoff ? 'Programul de mâine' : 'Programul de astăzi';
   document.querySelector('#schedule-date').textContent = `${weekdayNames[date.getDay()]}, ${date.getDate()} ${monthNames[date.getMonth()]}`;
-  document.querySelector('#lesson-list').innerHTML = lessons.length ? lessons.map((subject, index) => `<div class="lesson"><span class="lesson-number">${index + 1}</span><span class="lesson-dot ${lessonColors[index % lessonColors.length]}"></span><div><strong>${subject}</strong></div></div>`).join('') : '<p class="empty-schedule">Nu există ore planificate pentru această zi.</p>';
+  const lessonList = document.querySelector('#lesson-list');
+  if (specialStatus) {
+    lessonList.innerHTML = `<p class="empty-schedule"><strong>${specialStatus}</strong></p>`;
+    return;
+  }
+  lessonList.innerHTML = lessons.length ? lessons.map((subject, index) => `<div class="lesson"><span class="lesson-number">${index + 1}</span><span class="lesson-dot ${lessonColors[index % lessonColors.length]}"></span><div><strong>${subject}</strong></div></div>`).join('') : '<p class="empty-schedule">Nu există ore planificate pentru această zi.</p>';
 }
 
 async function loadSchedule() {
-  try {
-    const response = await fetch(scheduleEndpoint);
-    if (!response.ok) throw new Error('Nu s-a putut încărca programul.');
-    const payload = await response.json();
-    renderSchedule(payload?.schedule || payload || {});
-  } catch (error) {
-    renderSchedule({});
-    console.error(error);
-  }
+  const [scheduleResult, calendarResult] = await Promise.allSettled([
+    fetch(scheduleEndpoint).then((response) => {
+      if (!response.ok) throw new Error('Nu s-a putut încărca programul.');
+      return response.json();
+    }),
+    fetch(calendarEndpoint).then((response) => {
+      if (!response.ok) throw new Error('Nu s-a putut încărca calendarul școlar.');
+      return response.json();
+    }),
+  ]);
+
+  const schedule = scheduleResult.status === 'fulfilled'
+    ? (scheduleResult.value?.schedule || scheduleResult.value || {})
+    : {};
+  const calendar = calendarResult.status === 'fulfilled'
+    ? normalizeCalendar(calendarResult.value)
+    : { breaks: [], holidays: [] };
+
+  if (scheduleResult.status === 'rejected') console.error(scheduleResult.reason);
+  if (calendarResult.status === 'rejected') console.error(calendarResult.reason);
+
+  renderSchedule(schedule, calendar);
 }
 
 const notificationBar = document.querySelector('#notification-bar');
@@ -147,6 +198,7 @@ function showAdminSection() {
 function loadAdminEditors() {
   loadHomeworkEditor();
   loadScheduleEditor();
+  loadCalendarEditor();
   loadNewsEditor();
 }
 
@@ -175,6 +227,45 @@ async function loadScheduleEditor() {
       const input = document.querySelector(`input[data-day="${CSS.escape(day)}"]`);
       if (input && Array.isArray(lessons)) input.value = lessons.join(', ');
     });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function renderCalendarEditor(calendar) {
+  currentCalendar = normalizeCalendar(calendar);
+
+  const breaksList = document.querySelector('#breaks-editor-list');
+  breaksList.innerHTML = currentCalendar.breaks.map((item, index) => `
+    <div class="homework-editor-row">
+      <div class="admin-panel-header">
+        <div><strong>${item.label || 'Vacanță'}</strong><p class="admin-description">${item.start} – ${item.end}</p></div>
+        <button class="button button-secondary" type="button" data-remove-break="${index}">Șterge</button>
+      </div>
+    </div>`).join('');
+  breaksList.querySelectorAll('button[data-remove-break]').forEach((button) => {
+    button.addEventListener('click', () => deleteBreak(Number(button.dataset.removeBreak)));
+  });
+
+  const holidaysList = document.querySelector('#holidays-editor-list');
+  holidaysList.innerHTML = currentCalendar.holidays.map((item, index) => `
+    <div class="homework-editor-row">
+      <div class="admin-panel-header">
+        <div><strong>${item.label || 'Zi Liberă'}</strong><p class="admin-description">${item.date}</p></div>
+        <button class="button button-secondary" type="button" data-remove-holiday="${index}">Șterge</button>
+      </div>
+    </div>`).join('');
+  holidaysList.querySelectorAll('button[data-remove-holiday]').forEach((button) => {
+    button.addEventListener('click', () => deleteHoliday(Number(button.dataset.removeHoliday)));
+  });
+}
+
+async function loadCalendarEditor() {
+  try {
+    const response = await adminFetch(calendarEndpoint);
+    if (!response.ok) throw new Error('Nu s-a putut încărca calendarul școlar.');
+    const payload = await response.json();
+    renderCalendarEditor(payload);
   } catch (error) {
     console.error(error);
   }
@@ -352,6 +443,80 @@ async function submitSchedule(event) {
   }
 }
 
+async function saveCalendar(calendar, successMessage) {
+  const response = await adminFetch(calendarEndpoint, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(calendar),
+  });
+  if (!response.ok) throw new Error('Calendarul școlar nu a putut fi salvat.');
+  const saved = await response.json();
+  renderCalendarEditor(saved);
+  renderSchedule(currentSchedule, saved);
+  setFormMessage('#calendar-form-message', successMessage);
+}
+
+async function submitBreak(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const start = form.querySelector('#break-start').value;
+  const end = form.querySelector('#break-end').value;
+  const label = form.querySelector('#break-label').value.trim();
+  if (!start || !end) return;
+  if (start > end) {
+    setFormMessage('#calendar-form-message', 'Data de început trebuie să fie înainte de data de sfârșit.', true);
+    return;
+  }
+
+  const newBreak = { start, end, ...(label ? { label } : {}) };
+  try {
+    await saveCalendar({
+      breaks: [...currentCalendar.breaks, newBreak],
+      holidays: currentCalendar.holidays,
+    }, 'Vacanța a fost adăugată.');
+    form.reset();
+  } catch (error) {
+    setFormMessage('#calendar-form-message', error.message, true);
+  }
+}
+
+async function deleteBreak(index) {
+  const breaks = currentCalendar.breaks.filter((_, itemIndex) => itemIndex !== index);
+  try {
+    await saveCalendar({ breaks, holidays: currentCalendar.holidays }, 'Vacanța a fost ștearsă.');
+  } catch (error) {
+    setFormMessage('#calendar-form-message', error.message, true);
+  }
+}
+
+async function submitHoliday(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const date = form.querySelector('#holiday-date').value;
+  const label = form.querySelector('#holiday-label').value.trim();
+  if (!date) return;
+
+  const newHoliday = { date, ...(label ? { label } : {}) };
+  try {
+    await saveCalendar({
+      breaks: currentCalendar.breaks,
+      holidays: [...currentCalendar.holidays, newHoliday],
+    }, 'Ziua liberă a fost adăugată.');
+    form.reset();
+  } catch (error) {
+    setFormMessage('#calendar-form-message', error.message, true);
+  }
+}
+
+async function deleteHoliday(index) {
+  const holidays = currentCalendar.holidays.filter((_, itemIndex) => itemIndex !== index);
+  try {
+    await saveCalendar({ breaks: currentCalendar.breaks, holidays }, 'Ziua liberă a fost ștearsă.');
+  } catch (error) {
+    setFormMessage('#calendar-form-message', error.message, true);
+  }
+}
+
 async function saveNewsItems(items, successMessage) {
   const response = await adminFetch(newsEndpoint, {
     method: 'PUT',
@@ -436,6 +601,8 @@ document.querySelector('#admin-logout').addEventListener('click', () => {
 document.querySelector('#notification-form').addEventListener('submit', submitNotification);
 document.querySelector('#homework-form').addEventListener('submit', submitHomework);
 document.querySelector('#schedule-form').addEventListener('submit', submitSchedule);
+document.querySelector('#break-form').addEventListener('submit', submitBreak);
+document.querySelector('#holiday-form').addEventListener('submit', submitHoliday);
 document.querySelector('#news-form').addEventListener('submit', submitNews);
 
 menuButton.addEventListener('click', () => {

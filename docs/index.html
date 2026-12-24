@@ -93,6 +93,25 @@
                 <button class="button button-primary" type="submit">Salvează programul</button>
                 <p id="schedule-form-message" class="admin-message" role="status"></p>
               </form>
+              <div id="calendar-section" class="admin-form admin-tool">
+                <h3>Calendar școlar</h3>
+                <form id="break-form" class="admin-form">
+                  <label>Vacanțe</label>
+                  <div id="breaks-editor-list"></div>
+                  <div class="homework-editor-row"><label for="break-start">Început vacanță</label><input id="break-start" type="date" required /></div>
+                  <div class="homework-editor-row"><label for="break-end">Sfârșit vacanță</label><input id="break-end" type="date" required /></div>
+                  <div class="homework-editor-row"><label for="break-label">Descriere (opțional)</label><input id="break-label" placeholder="Ex: Vacanța de iarnă" /></div>
+                  <button class="button button-primary" type="submit">Adaugă vacanță</button>
+                </form>
+                <form id="holiday-form" class="admin-form">
+                  <label>Zile libere</label>
+                  <div id="holidays-editor-list"></div>
+                  <div class="homework-editor-row"><label for="holiday-date">Dată zi liberă</label><input id="holiday-date" type="date" required /></div>
+                  <div class="homework-editor-row"><label for="holiday-label">Descriere (opțional)</label><input id="holiday-label" placeholder="Ex: 1 Decembrie" /></div>
+                  <button class="button button-primary" type="submit">Adaugă zi liberă</button>
+                </form>
+                <p id="calendar-form-message" class="admin-message" role="status"></p>
+              </div>
               <form id="news-form" class="admin-form admin-tool">
                 <h3>Noutăți</h3>
                 <div id="news-editor-list"></div>
