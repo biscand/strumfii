@@ -83,6 +83,28 @@
                 <button class="button button-primary" type="submit">Salvează tema</button>
                 <p id="homework-form-message" class="admin-message" role="status"></p>
               </form>
+              <form id="schedule-form" class="admin-form admin-tool">
+                <h3>Actualizează programul</h3>
+                <div class="homework-editor-row"><label for="schedule-luni">Luni</label><input id="schedule-luni" data-day="Luni" required /></div>
+                <div class="homework-editor-row"><label for="schedule-marti">Marți</label><input id="schedule-marti" data-day="Marți" required /></div>
+                <div class="homework-editor-row"><label for="schedule-miercuri">Miercuri</label><input id="schedule-miercuri" data-day="Miercuri" required /></div>
+                <div class="homework-editor-row"><label for="schedule-joi">Joi</label><input id="schedule-joi" data-day="Joi" required /></div>
+                <div class="homework-editor-row"><label for="schedule-vineri">Vineri</label><input id="schedule-vineri" data-day="Vineri" required /></div>
+                <button class="button button-primary" type="submit">Salvează programul</button>
+                <p id="schedule-form-message" class="admin-message" role="status"></p>
+              </form>
+              <form id="news-form" class="admin-form admin-tool">
+                <h3>Noutăți</h3>
+                <div id="news-editor-list"></div>
+                <div class="homework-editor-row"><label for="news-title">Titlu</label><input id="news-title" required placeholder="Ex: Serbarea de iarnă" /></div>
+                <div class="homework-editor-row"><label for="news-tag">Etichetă</label><input id="news-tag" placeholder="Ex: Important" /></div>
+                <div class="homework-editor-row"><label for="news-date">Dată</label><input id="news-date" placeholder="Ex: 12 decembrie 2026" /></div>
+                <label for="news-text">Text</label>
+                <textarea id="news-text" rows="3" required placeholder="Descrierea noutății"></textarea>
+                <div class="homework-editor-row"><label for="news-link">Link (opțional)</label><input id="news-link" type="url" placeholder="https://..." /></div>
+                <button class="button button-primary" type="submit">Adaugă noutate</button>
+                <p id="news-form-message" class="admin-message" role="status"></p>
+              </form>
             </div>
           </div>
         </div>
@@ -90,7 +112,6 @@
     </section>
 
     <footer><div class="page-width footer-inner"><span>Clasa a III-a A</span><span>Împreună, fiecare zi este o aventură. ✨</span></div></footer>
-    <script src="schedule.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

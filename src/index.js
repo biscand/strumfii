@@ -4,6 +4,25 @@ const DEFAULT_HOMEWORK = [
   { subject: 'Lectură', assignment: 'Citește capitolul 3 din cartea aleasă' },
 ];
 
+const DEFAULT_NEWS = [
+  {
+    tag: 'Important',
+    tagClass: 'tag-yellow',
+    date: '12 decembrie 2026',
+    title: 'Serbarea de iarnă',
+    text: 'Serbarea va avea loc Joi, 17 decembrie, la ora 17:00, în sala multifuncțională.',
+    featured: true,
+  },
+];
+
+const DEFAULT_SCHEDULE = {
+  Luni: ['LLR', 'Matematică', 'Engleză', 'Educație Civică'],
+  Marți: ['LLR', 'Sport', 'Matematică', 'Joc și Mișcare'],
+  Miercuri: ['LLR', 'Religie', 'Matematică', 'Muzica și Mișcare'],
+  Joi: ['LLR', 'Matematică', 'Sport', 'AVAP'],
+  Vineri: ['LLR', 'Științe ale Naturii', 'Engleză', 'AVAP'],
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -14,6 +33,8 @@ export default {
       if (url.pathname === '/api/auth/exchange' && request.method === 'POST') return exchangeKey(request, env);
       if (url.pathname === '/api/notifications') return handleNotifications(request, env);
       if (url.pathname === '/api/homework') return handleHomework(request, env);
+      if (url.pathname === '/api/news') return handleNews(request, env);
+      if (url.pathname === '/api/schedule') return handleSchedule(request, env);
       return json({ message: 'Not found' }, 404, env);
     } catch (error) {
       if (error instanceof HttpError) return json({ message: error.message }, error.status, env);
@@ -71,6 +92,56 @@ async function handleHomework(request, env) {
     }
     await env.KV.put('homework', JSON.stringify(items));
     return json(items, 200, env);
+  }
+  return json({ message: 'Method not allowed' }, 405, env);
+}
+
+async function handleNews(request, env) {
+  if (request.method === 'GET') {
+    return json((await env.KV.get('news', 'json')) ?? DEFAULT_NEWS, 200, env);
+  }
+  if (request.method === 'PUT') {
+    requireAdmin(request, env);
+    const body = await readJson(request);
+    if (!Array.isArray(body?.items)) return json({ message: 'items trebuie să fie o listă.' }, 400, env);
+    const items = body.items.map((item) => ({
+      tag: typeof item?.tag === 'string' && item.tag.trim() ? item.tag.trim() : 'Noutate',
+      tagClass: typeof item?.tagClass === 'string' && item.tagClass.trim() ? item.tagClass.trim() : 'tag-blue',
+      date: typeof item?.date === 'string' ? item.date.trim() : '',
+      title: typeof item?.title === 'string' ? item.title.trim() : '',
+      text: typeof item?.text === 'string' ? item.text.trim() : '',
+      featured: Boolean(item?.featured),
+      ...(typeof item?.link === 'string' && item.link.trim() ? { link: item.link.trim() } : {}),
+    }));
+    if (items.some((item) => !item.title || !item.text)) {
+      return json({ message: 'Fiecare noutate trebuie să aibă titlu și text.' }, 400, env);
+    }
+    await env.KV.put('news', JSON.stringify(items));
+    return json(items, 200, env);
+  }
+  return json({ message: 'Method not allowed' }, 405, env);
+}
+
+async function handleSchedule(request, env) {
+  if (request.method === 'GET') {
+    return json((await env.KV.get('schedule', 'json')) ?? DEFAULT_SCHEDULE, 200, env);
+  }
+  if (request.method === 'PUT') {
+    requireAdmin(request, env);
+    const body = await readJson(request);
+    const raw = body?.schedule && typeof body.schedule === 'object' && !Array.isArray(body.schedule) ? body.schedule : body;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return json({ message: 'Programul trebuie să fie un obiect pe zile.' }, 400, env);
+    }
+    const schedule = {};
+    for (const day of Object.keys(DEFAULT_SCHEDULE)) {
+      if (!Array.isArray(raw[day])) {
+        return json({ message: `Ziua ${day} trebuie să conțină o listă de materii.` }, 400, env);
+      }
+      schedule[day] = raw[day].map((subject) => (typeof subject === 'string' ? subject.trim() : '')).filter(Boolean);
+    }
+    await env.KV.put('schedule', JSON.stringify(schedule));
+    return json(schedule, 200, env);
   }
   return json({ message: 'Method not allowed' }, 405, env);
 }
